@@ -1,0 +1,15 @@
+---
+description: Escopo do front estático web-admin
+alwaysApply: true
+---
+
+# Restrições do projeto (`web-admin`)
+
+- Escopo: SPA React estática do backoffice (login admin, usuários com plano, atribuição, CRUD de planos e limites); hosting GCS + HTTPS LB/CDN em `admin.vcosta-fiap.online`; pipeline de publish.
+- Consome **somente** o `bff-admin` (PathBase `/bff-admin`). Sem chamadas HTTP diretas a outros microsserviços.
+- Tokens visuais do [`web`](https://github.com/fiap-x-vcosta/web).
+- Sem smoke próprio — smoke via [`e2e`](https://github.com/fiap-x-vcosta/e2e) (`demo-up` / `demo-down`).
+- README autocontido na org [`fiap-x-vcosta`](https://github.com/fiap-x-vcosta): sem referências a pastas fora do Git da org.
+- Proibida a string que combina o produto com “videos” em camel/kebab/snake. Preferir `fiap-x`, `processamento`, `midia`, `frames`, `web-admin`.
+- Canon de produto: [`fiap-x-vcosta/docs`](https://github.com/fiap-x-vcosta/docs).
+- Apply/destroy/publish GCP só com confirmação humana explícita.
