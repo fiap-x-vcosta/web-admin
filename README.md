@@ -12,8 +12,6 @@ Canon de produto: [`docs`](https://github.com/fiap-x-vcosta/docs) (RF25–RF28, 
 - Hosting GCP (`admin.vcosta-fiap.online`): Cloud Storage + HTTPS LB/CDN no Terraform deste repo
 - **Sem smoke próprio** — smoke via orquestração [`e2e`](https://github.com/fiap-x-vcosta/e2e)
 
-O hosting Terraform e o pipeline de publish entram no PR seguinte deste repositório.
-
 ## Stack
 
 | Peça | Valor |
@@ -21,7 +19,7 @@ O hosting Terraform e o pipeline de publish entram no PR seguinte deste reposit�
 | Runtime | Vite + React + TypeScript (Node **26.15.0** LTS — ver `.nvmrc`) |
 | API | `bff-admin` em PathBase `/bff-admin` |
 | Hosting (GCP) | GCS + HTTPS LB + Cloud CDN; DNS `admin` |
-| CI | `npm` (lint/test/build) |
+| CI | `npm` (lint/test/build) + `ci-terraform` |
 
 ## Desenvolvimento local
 
@@ -52,6 +50,27 @@ docker compose up --build
 ```
 
 Health: `GET /health` → `OK` (container escuta em `8080`; compose mapeia `8090`).
+
+## Terraform (hosting GCP)
+
+Root module em `terraform/` (pin **1.16.1**, state `fiap-x-vcosta-tfstate` / prefix `web-admin`):
+
+- Bucket `fiap-x-web-admin-static` (+ logs; website `index.html` + SPA `not_found_page`; `force_destroy` para a demo)
+- Backend bucket + Cloud CDN
+- HTTPS LB global + IP + cert managed (`admin.vcosta-fiap.online`)
+- URL map: HTTP → HTTPS
+- DNS A (`admin`) na zona do [`infra-bootstrap`](https://github.com/fiap-x-vcosta/infra-bootstrap)
+
+Apply/destroy **manuais** (`workflow_dispatch`): Actions → `tf-apply` / `tf-destroy`. Só com confirmação explícita (LB tem custo fixo enquanto existir).
+
+Publish dos artefatos Vite → GCS: Actions → **`publish-gcs`** (`workflow_dispatch`; WIF → build → `gsutil rsync` → invalidação CDN). Exige o TF já aplicado. **Não** usa `build-push` / `deploy` de imagem.
+
+```bash
+cd terraform
+terraform fmt -check
+terraform init -backend=false
+terraform validate
+```
 
 ## Fora de escopo
 
