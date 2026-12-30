@@ -11,6 +11,7 @@ import { Notice } from '../components/ui/Notice'
 import { Page, PageHero } from '../components/ui/Page'
 import { Panel, PanelHead } from '../components/ui/Panel'
 import { parseNonNegativeInt, parsePositiveInt } from '../lib/format'
+import { sortPlanosByPrioridade } from '../lib/planos'
 
 const MAX_VIDEO_MB = 1024
 const NOME_MAX = 64
@@ -104,7 +105,7 @@ export function PlanosPage() {
     void listPlanos(token)
       .then((planos) => {
         if (!cancelled) {
-          setItems(planos)
+          setItems(sortPlanosByPrioridade(planos))
         }
       })
       .catch((err: unknown) => {
@@ -164,11 +165,15 @@ export function PlanosPage() {
           maxRetencaoDias: parsed.maxRetencaoDias,
           classePrioridade: parsed.classePrioridade,
         })
-        setItems((current) => current.map((item) => (item.nome === updated.nome ? updated : item)))
+        setItems((current) =>
+          sortPlanosByPrioridade(
+            current.map((item) => (item.nome === updated.nome ? updated : item)),
+          ),
+        )
         setNotice(`Plano ${updated.nome} atualizado.`)
       } else {
         const created = await criarPlano(token, parsed)
-        setItems((current) => [...current, created])
+        setItems((current) => sortPlanosByPrioridade([...current, created]))
         setNotice(`Plano ${created.nome} criado.`)
       }
       resetForm()

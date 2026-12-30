@@ -10,6 +10,7 @@ import { Notice } from '../components/ui/Notice'
 import { Page, PageHero } from '../components/ui/Page'
 import { Pager } from '../components/ui/Pager'
 import { formatDateTime } from '../lib/format'
+import { sortPlanosByPrioridade } from '../lib/planos'
 
 const PAGE_SIZE = 20
 const EMAIL_DEBOUNCE_MS = 320
@@ -61,7 +62,7 @@ export function UsuariosPage() {
           listPlanos(token),
         ])
         setItems(page.items)
-        setPlanos(catalogo)
+        setPlanos(sortPlanosByPrioridade(catalogo))
         setDrafts(
           Object.fromEntries(page.items.map((item) => [item.userId, item.plano ?? ''])),
         )
